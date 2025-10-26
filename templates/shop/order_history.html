@@ -1,0 +1,121 @@
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopSmart | My Orders</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Poppins', sans-serif;
+        }
+        .navbar {
+            background-color: #343a40 !important;
+        }
+        .navbar-brand {
+            color: #ffcc00 !important;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .order-items {
+            margin-top: 15px;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #e9ecef;
+            padding: 10px 0;
+        }
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        .status {
+            font-weight: 600;
+        }
+        .status.Pending {
+            color: #ffc107;
+        }
+        .status.Completed {
+            color: #28a745;
+        }
+        footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">ShopSmart</a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a href="/" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{% url 'cart' %}" class="nav-link">Cart</a></li>
+                <li class="nav-item"><a href="{% url 'order_history' %}" class="nav-link active">Orders</a></li>
+                <li class="nav-item"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">My Orders</h2>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <span><strong>Order ID:</strong> {{ order.id }}</span>
+                <span><strong>Date:</strong> {{ order.created_at|date:"d M Y, H:i" }}</span>
+                <span class="status {{ order.status }}">{{ order.status }}</span>
+            </div>
+            <div class="order-items mt-2">
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    <div>
+                        <strong>{{ item.product.name }}</strong>
+                        (Size: {{ item.product.size }}, Color: {{ item.product.color }})
+                    </div>
+                    <div>
+                        {{ item.quantity }} x ₹{{ item.price }} = ₹{{ item.subtotal }}
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="text-end mt-2">
+                    <strong>Total: ₹{{ order.total_price }}</strong>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-center text-muted">You have no past orders.</p>
+    {% endif %}
+</div>
+
+<footer>
+    <p>© {{ year|default:"2025" }} ShopSmart | Style Meets Comfort 👕👟</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

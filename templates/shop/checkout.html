@@ -1,0 +1,107 @@
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopSmart | Checkout</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Poppins', sans-serif; }
+        .navbar { background-color: #343a40 !important; }
+        .navbar-brand { color: #ffcc00 !important; font-weight: 700; font-size: 1.5rem; }
+        .card { border-radius: 15px; margin-bottom: 20px; }
+        .btn-custom { background-color: #ff6600; color: white; border-radius: 25px; font-weight: 600; }
+        .btn-custom:hover { background-color: #e65c00; }
+        footer { background-color: #343a40; color: white; text-align: center; padding: 20px 0; margin-top: 40px; }
+        .product-img { height: 80px; object-fit: cover; border-radius: 10px; }
+        .form-label { font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">ShopSmart</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a href="/" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="{% url 'cart' %}" class="nav-link">Cart</a></li>
+                <li class="nav-item"><a href="{% url 'order_history' %}" class="nav-link">Orders</a></li>
+                <li class="nav-item"><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h2 class="mb-4">Checkout</h2>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <!-- Cart Summary -->
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5 class="mb-3">Order Summary</h5>
+                <ul class="list-group mb-3">
+                    {% for item in cart_items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-img me-2">
+                            {{ item.product.name }} <br>
+                            <small>Size: {{ item.size }}, Color: {{ item.color }}</small>
+                        </div>
+                        <span>₹{{ item.subtotal }}</span>
+                    </li>
+                    {% endfor %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <strong>Total</strong>
+                        <strong>₹{{ total }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Shipping & Payment Form -->
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5 class="mb-3">Shipping Details</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-custom w-100 mt-2">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-center text-muted">Your cart is empty. <a href="{% url 'product_list' %}">Continue shopping</a>.</p>
+    {% endif %}
+</div>
+
+<footer>
+    <p>© {{ year|default:"2025" }} ShopSmart | Style Meets Comfort 👕👟</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
